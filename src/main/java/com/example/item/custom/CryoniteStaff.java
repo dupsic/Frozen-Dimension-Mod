@@ -278,11 +278,11 @@ public class CryoniteStaff extends Item {
                     point.x,
                     point.y,
                     point.z,
-                    30,
-                    0.4,
-                    0.4,
-                    0.4,
-                    0.01
+                    10,
+                    0.05,
+                    0.05,
+                    0.05,
+                    0.001
             );
         }
     }
