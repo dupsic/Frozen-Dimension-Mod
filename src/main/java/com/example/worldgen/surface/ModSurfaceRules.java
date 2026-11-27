@@ -9,8 +9,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 
-import java.rmi.MarshalledObject;
-
 public class ModSurfaceRules {
 
     private static final SurfaceRules.RuleSource FROZEN_GRASS =

@@ -10,7 +10,6 @@ import com.example.item.custom.*;
 import com.example.registries.ModFlammableBlocks;
 import com.example.registries.ModFuels;
 import com.example.registries.ModStrippedableBlocks;
-import com.example.worldgen.gen.ModWorldGeneration;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -51,7 +50,6 @@ public class FrozenDimension implements ModInitializer {
 		ModFlammableBlocks.registerFlammableBlocks();
 		ModStrippedableBlocks.registerStrippableBlocks();
 
-		ModWorldGeneration.generateModWorldGen();
 
 		ModEntities.registerModEntities();
 
