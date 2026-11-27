@@ -19,7 +19,7 @@ public class ModEntities {
 
     public static final EntityType<FrozenZombieEntity> FROZENZOMBIE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Identifier.fromNamespaceAndPath(FrozenDimension.MOD_ID, "frozenzombie"),
-            EntityType.Builder.of(FrozenZombieEntity::new, MobCategory.CREATURE).sized(1f, 2f).build(FROZENZOMBIE_KEY));
+            EntityType.Builder.of(FrozenZombieEntity::new, MobCategory.MONSTER).sized(0.9f, 1.95f).notInPeaceful().build(FROZENZOMBIE_KEY));
 
 
     public static void registerModEntities() {
