@@ -19,49 +19,54 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.Set;
 
+// Realizē Rift zizļa teleportēšanas spēju.
 public class RiftStaff extends Item {
 
+    // Maksimālais teleportēšanās attālums blokos.
     private static final double RANGE = 200.0;
+
+    // Spējas atdzišanas laiks – 60 taktis (3 sekundes).
     private static final int COOLDOWN = 60;
 
     public RiftStaff(Properties properties) {
         super(properties);
     }
 
-    //
+
+    // Apstrādā zizļa izmantošanu un aktivizē teleportēšanas spēju.
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
 
         ItemStack stack = player.getItemInHand(hand);
 
+        // Nodrošina spējas izpildi tikai servera pusē.
         if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
         }
 
+        // Pārbauda, vai spējas atdzišanas laiks ir beidzies.
         if (player.getCooldowns().isOnCooldown(stack)) {
             return InteractionResult.FAIL;
         }
 
-        // logika sakas
 
-        // funkcija kas nosala xyz bloka
+        // Nosaka mērķa bloka pozīciju spēlētāja skatiena virzienā.
         BlockPos pos = getBlock(player, RANGE);
 
+
+        // Pārbauda, vai mērķa bloks nav gaisa bloks.
         if (level.getBlockState(pos).isAir()) {
             return InteractionResult.FAIL;
         }
 
 
-
-        // funkcijas kas teleporte
-
+        // Teleportē spēlētāju uz noteikto pozīciju.
         if (player instanceof ServerPlayer serverPlayer) {
             teleportPlayer(serverPlayer, pos);
         }
 
 
-        // funkcija kas uztaisa skanu
-
+        // Atskaņo teleportēšanās skaņas efektu.
         level.playSound(
                 null,
                 player.getX(),
@@ -73,7 +78,7 @@ public class RiftStaff extends Item {
                 1.0F
         );
 
-        // funkcija kas uztaisa particles
+        // Attēlo teleportēšanās daļiņu efektus spēlētāja un mērķa pozīcijā.
         serverLevel.sendParticles(
                 ParticleTypes.PORTAL,
                 player.getX(),
@@ -98,15 +103,14 @@ public class RiftStaff extends Item {
                 0.2
         );
 
-        // logikas beidzas
 
-
+        // Aktivizē spējas atdzišanas laiku pēc veiksmīgas teleportēšanās.
         player.getCooldowns().addCooldown(stack, COOLDOWN);
 
         return InteractionResult.SUCCESS;
     }
 
-
+    // Nosaka bloka pozīciju spēlētāja skatiena virzienā norādītajā attālumā.
     private static BlockPos getBlock(Player player, double range) {
 
         HitResult hit = player.pick(range, 0.0F, false);
@@ -120,6 +124,7 @@ public class RiftStaff extends Item {
         return null;
     }
 
+    // Teleportē spēlētāju virs mērķa bloka, saglabājot skatiena virzienu.
     private static void teleportPlayer(ServerPlayer player, BlockPos pos) {
 
         player.teleportTo(player.level(),

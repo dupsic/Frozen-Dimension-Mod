@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.grower.TreeGrower;
 
 import java.util.Optional;
 
+// Definē Icebloom un Willow koku augšanu no stādiem.
 public class ModTreeGrowers {
 
     public static final TreeGrower ICEBLOOM = new TreeGrower(FrozenDimension.MOD_ID + "icebloom",

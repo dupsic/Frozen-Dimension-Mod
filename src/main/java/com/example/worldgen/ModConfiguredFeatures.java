@@ -28,6 +28,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTes
 
 import java.util.List;
 
+// Definē pasaules ģenerēšanas iezīmes un to parametrus.
 public class ModConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> ICEBLOOM_TREE_KEY = registerKey("icebloom_tree");
     public static final ResourceKey<ConfiguredFeature<?, ?>> WILLOW_TREE_KEY = registerKey("willow_tree");
@@ -46,9 +47,10 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> WASTELAND_FLOWER_KEY = registerKey("wasteland_flower");
     public static final ResourceKey<ConfiguredFeature<?, ?>> FROZEN_GRASS_KEY = registerKey("frozen_grass");
 
+    // Reģistrē koku, augu un rūdu ģenerēšanas konfigurācijas.
     public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> context) {
 
-
+        // Definē Icebloom koka stumbra, zaru un lapu parametrus.
         register(context, ICEBLOOM_TREE_KEY, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(ModBlocks.ICEBLOOM_LOG),
                     new CherryTrunkPlacer(7,2, 2, UniformInt.of(1, 2), UniformInt.of(2, 4), UniformInt.of(-4, -2), UniformInt.of(-1, 1)),
@@ -61,6 +63,7 @@ public class ModConfiguredFeatures {
                 new TwoLayersFeatureSize(1, 0, 2),
                 BlockStateProvider.simple(Blocks.DIRT)).build());
 
+        // Definē Willow koka stumbra, zaru un lapu parametrus.
         register(context, WILLOW_TREE_KEY, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(ModBlocks.WILLOW_LOG),
 
@@ -73,7 +76,7 @@ public class ModConfiguredFeatures {
                 new TwoLayersFeatureSize(2, 0, 2),
                 BlockStateProvider.simple(Blocks.DIRT)).build());
 
-
+        // Definē pilnībā izaugušu sasalušo ogu krūmu ģenerēšanu.
         register(context, FROZEN_BERRIES_KEY, Feature.SIMPLE_RANDOM_SELECTOR,
                 new CompositeFeatureConfiguration(HolderSet.direct(PlacementUtils.inlinePlaced(
                         Feature.SIMPLE_BLOCK,
@@ -83,7 +86,7 @@ public class ModConfiguredFeatures {
                                 RandomOffsetPlacement.ofTriangle(6,3),
                                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)))));
 
-
+        // Definē ziedu ģenerēšanas parametrus.
         register(context, ICEBLOOM_FLOWER_KEY, Feature.SIMPLE_RANDOM_SELECTOR,
                 new CompositeFeatureConfiguration(HolderSet.direct(PlacementUtils.inlinePlaced(
                         Feature.SIMPLE_BLOCK,
@@ -111,6 +114,7 @@ public class ModConfiguredFeatures {
                         RandomOffsetPlacement.ofTriangle(6,3),
                         BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)))));
 
+        // Definē zāles ģenerēšanas parametrus.
         register(context, FROZEN_GRASS_KEY, Feature.SIMPLE_RANDOM_SELECTOR,
                 new CompositeFeatureConfiguration(HolderSet.direct(PlacementUtils.inlinePlaced(
                         Feature.SIMPLE_BLOCK,
@@ -120,12 +124,12 @@ public class ModConfiguredFeatures {
                         RandomOffsetPlacement.ofTriangle(6,3),
                         BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)))));
 
-
+        // Reģistrē rūdas un nosaka to dzīslu izmērus.
         registerOre(context, CRYONITE_ORE_KEY, ModBlocks.CRYONITE_ORE, 7);
         registerOre(context, FROZEN_COAL_KEY, ModBlocks.FROZEN_COAL_ORE, 17);
         registerOre(context, FROZEN_IRON_KEY, ModBlocks.FROZEN_IRON_ORE, 10);
         registerOre(context, FROZEN_DIAMOND_KEY, ModBlocks.FROZEN_DIAMOND_ORE, 4);
-        registerOre(context, FROZEN_GOLD_KEY, ModBlocks.FROZEN_GOLD_ORE, 3);
+        registerOre(context, FROZEN_GOLD_KEY, ModBlocks.FROZEN_GOLD_ORE, 8);
         registerOre(context, FROZEN_EMERALD_KEY, ModBlocks.FROZEN_EMERALD_ORE, 9);
         registerOre(context, FROZEN_REDSTONE_KEY, ModBlocks.FROZEN_REDSTONE_ORE, 9);
         registerOre(context, FROZEN_COPPER_KEY, ModBlocks.FROZEN_COPPER_ORE, 8);
@@ -134,24 +138,26 @@ public class ModConfiguredFeatures {
     }
 
 
-
+    // Izveido pasaules ģenerēšanas iezīmes identifikatoru.
     private static ResourceKey<ConfiguredFeature<?,?>> registerKey(String name) {
         return ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath(FrozenDimension.MOD_ID, name));
     }
 
+    // Definē rūdas ģenerēšanas konfigurāciju.
     private static void registerOre(
             BootstrapContext<ConfiguredFeature<?, ?>> context,
             ResourceKey<ConfiguredFeature<?, ?>> key,
             Block oreBlock,
             int veinSize
     ) {
+        // Nosaka, ka rūdas ģenerēšanas laikā tiek aizstāti Light Blue Stone bloki.
         List<OreConfiguration.TargetBlockState> targets = List.of(
                 OreConfiguration.target(
                         new BlockMatchTest(ModBlocks.LIGHT_BLUE_STONE),
                         oreBlock.defaultBlockState()
                 )
         );
-
+        // Reģistrē pasaules ģenerēšanas iezīmi ar norādīto konfigurāciju.
         register(context, key, Feature.ORE, new OreConfiguration(targets, veinSize));
     }
 

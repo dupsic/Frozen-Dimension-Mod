@@ -17,6 +17,7 @@ import net.minecraft.world.level.levelgen.placement.*;
 
 import java.util.List;
 
+// Definē pasaules ģenerēšanas iezīmju izvietošanas nosacījumus.
 public class ModPlacedFeatures {
 
     public static final ResourceKey<PlacedFeature> ICEBLOOM_TREE_PLACED_KEY = registerKey("icebloom_placed");
@@ -41,9 +42,15 @@ public class ModPlacedFeatures {
                     Registries.PLACED_FEATURE,
                     Identifier.fromNamespaceAndPath(FrozenDimension.MOD_ID, "rare_ice_spike")
             );
+
+    // Reģistrē pasaules ģenerēšanas iezīmes un to izvietošanas parametrus.
     public static void bootstrap(BootstrapContext<PlacedFeature> context) {
+
+        // Iegūst iepriekš definētās pasaules ģenerēšanas iezīmes.
         var configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
 
+
+        // Nosaka Icebloom un Willow koku ģenerēšanas biežumu.
         register(context, ICEBLOOM_TREE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.ICEBLOOM_TREE_KEY),
                 VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2),
                         ModBlocks.ICEBLOOM_SAPLING));
@@ -52,9 +59,12 @@ public class ModPlacedFeatures {
                 VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2),
                         ModBlocks.WILLOW_SAPLING));
 
+        // Definē retāku Icebloom koku ģenerēšanu.
         register(context, RARE_ICEBLOOM_TREE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.ICEBLOOM_TREE_KEY),
                 VegetationPlacements.treePlacement(RarityFilter.onAverageOnceEvery(8), ModBlocks.ICEBLOOM_SAPLING));
 
+
+        // Nosaka ogu krūmu, ziedu un zāles ģenerēšanas biežumu.
         register(context, FROZEN_BERRIES_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.FROZEN_BERRIES_KEY),
                 List.of(RarityFilter.onAverageOnceEvery(4), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_WORLD_SURFACE, BiomeFilter.biome()));
 
@@ -70,6 +80,8 @@ public class ModPlacedFeatures {
         register(context, FROZEN_GRASS_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.FROZEN_GRASS_KEY),
                 List.of(RarityFilter.onAverageOnceEvery(8), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_WORLD_SURFACE, BiomeFilter.biome()));
 
+
+        // Nosaka rūdu ģenerēšanas mēģinājumu skaitu un augstuma diapazonus.
         register(context, CRYONITE_ORE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.CRYONITE_ORE_KEY),
                 List.of(
                         CountPlacement.of(16),
@@ -143,6 +155,7 @@ public class ModPlacedFeatures {
                         VerticalAnchor.absolute(15)
                 ));
 
+        // Nosaka ledus asmeņu ģenerēšanas biežumu un izvietojumu.
         register(context, RARE_ICE_SPIKE, configuredFeatures.getOrThrow(MiscOverworldFeatures.ICE_SPIKE),
                         List.of(
                                 RarityFilter.onAverageOnceEvery(16),
@@ -155,14 +168,12 @@ public class ModPlacedFeatures {
     }
 
 
-
-
-
-
+    // Izveido pasaules ģenerēšanas iezīmes izvietojuma identifikatoru.
     private static ResourceKey<PlacedFeature> registerKey(String name) {
         return ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath(FrozenDimension.MOD_ID, name));
     }
 
+    // Reģistrē rūdas izvietojumu ar norādīto biežumu un augstuma diapazonu.
     private static void registerOre(
             BootstrapContext<PlacedFeature> context,
             ResourceKey<PlacedFeature> placedKey,
@@ -178,10 +189,10 @@ public class ModPlacedFeatures {
         );
     }
 
+
+    // Reģistrē pasaules ģenerēšanas iezīmi ar tās izvietošanas parametriem.
     private static void register(BootstrapContext<PlacedFeature> context, ResourceKey<PlacedFeature> key,
                                  Holder<ConfiguredFeature<?, ?>> configuraion, List<PlacementModifier> modifiers) {
         context.register(key, new PlacedFeature(configuraion, List.copyOf(modifiers)));
     }
-
-
 }

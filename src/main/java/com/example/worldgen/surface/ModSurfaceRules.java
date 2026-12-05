@@ -9,6 +9,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 
+
+// Definē dimensijas virsmas segumu noteikumus.
 public class ModSurfaceRules {
 
     private static final SurfaceRules.RuleSource FROZEN_GRASS =
@@ -29,13 +31,18 @@ public class ModSurfaceRules {
     private static final SurfaceRules.RuleSource STONE =
             SurfaceRules.state(ModBlocks.DARK_BLUE_STONE.defaultBlockState());
 
+    // Izveido dimensijas virsmas segumu ģenerēšanas noteikumus.
     public static SurfaceRules.RuleSource createRules(HolderGetter<Biome> biomes) {
         return SurfaceRules.sequence(
 
-                // pasaules apaksa ir bedrock
-                SurfaceRules.ifTrue(SurfaceRules.verticalGradient("bedrock_floor", VerticalAnchor.bottom(), VerticalAnchor.aboveBottom(5)), BEDROCK),
+                // Ģenerē pamatieža slāni dimensijas apakšējā daļā.
+                SurfaceRules.ifTrue(
+                        SurfaceRules.verticalGradient("bedrock_floor",
+                                VerticalAnchor.bottom(),
+                                VerticalAnchor.aboveBottom(5)), BEDROCK),
 
-                // frost peak mountains biome
+
+                // Ledus kalnu biomā virsmu pārklāj ar sniegu bet zem tās ģenerē Dark Blue Stone blokus.
                 SurfaceRules.ifTrue(
                         SurfaceRules.isBiome(biomes, ModBiomes.FROSTPEAK_MOUNTAINS),
                         SurfaceRules.ifTrue(
@@ -47,7 +54,7 @@ public class ModSurfaceRules {
                         )
                 ),
 
-                // zemes bloki ir augsa, bet ne alas
+                        // Ģenerē sasalušās zāles un augsnes slāņus uz pasaules virsmas, zem ūdens zāles vietā ģenerē sasalušo augsni.
                 SurfaceRules.ifTrue(SurfaceRules.abovePreliminarySurface(),
                         SurfaceRules.sequence(
                                 SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.ifTrue(SurfaceRules.waterBlockCheck(0, 0), FROZEN_GRASS)),
@@ -56,7 +63,7 @@ public class ModSurfaceRules {
                         )
                 ),
 
-                // zeme ir akmens
+                // Pārējās grīdas virsmas pārklāj ar Light Blue Stone blokiem.
                 SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, LIGHT_BLUE_STONE)
 
 

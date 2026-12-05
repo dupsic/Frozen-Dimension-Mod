@@ -26,40 +26,46 @@ import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+// Paplašinājuma galvenā inicializācijas klase
 public class FrozenDimension implements ModInitializer {
+
 	public static final String MOD_ID = "frozen-dimension";
-
-
-
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	// Inicializē paplašinājuma komponentus
 	@Override
 	public void onInitialize() {
+
+		// Reģistrē paplašinājuma priekšmetus un blokus
 		ModItems.registerModItems();
+		ModBlocks.registerModBlocks();
+
+		// Reģistrē burvju rīku spējas
 		CryonitePickaxe.register();
 		CryoniteShovel.register();
 		CryoniteAxe.register();
 		CryoniteHoe.register();
 		CryoniteStaff.register();
 
-		ModBlocks.registerModBlocks();
-
+		// Reģistrē radošā režīma cilni
 		ModCreativeModeTab.registerModCreativeModeTabs();
 
+		// Reģistrē kurināmā, uzliesmojamības un mizošanas īpašības.
 		ModFuels.registerFuels();
 		ModFlammableBlocks.registerFlammableBlocks();
 		ModStrippedableBlocks.registerStrippableBlocks();
 
-
+		// Reģistrē radījumus un to atribūtus.
 		ModEntities.registerModEntities();
-
-		FabricDefaultAttributeRegistry.register(ModEntities.FROZENZOMBIE, FrozenZombieEntity.createAttributes());
-		LOGGER.info("Hello Fabric world!");
-
-
+		FabricDefaultAttributeRegistry.register(
+				ModEntities.FROZENZOMBIE,
+				FrozenZombieEntity.createAttributes());
 
 
 
+
+
+		// Nodrošina sasalušās zāles un augsnes kaplēšanas iespēju, ja virs bloka atrodas gaiss.
 		TillableBlockRegistry.register(
 				ModBlocks.FROZEN_GRASS,
 				HoeItem::onlyIfAirAbove,
@@ -73,13 +79,16 @@ public class FrozenDimension implements ModInitializer {
 		);
 
 
+		// Reģistrē portāla aktivizēšanas notikuma apstrādi.
 		UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
 
+			// Pārbauda, vai darbība tiek veikta servera pusē.
 			if (world.isClientSide()) {
 				return InteractionResult.PASS;
 			}
 
-				if (!player.getItemInHand(hand).is(Items.FLINT_AND_STEEL)) {
+			// Pārbauda, vai spēlētājs izmanto šķiltavas.
+			if (!player.getItemInHand(hand).is(Items.FLINT_AND_STEEL)) {
 				return InteractionResult.PASS;
 			}
 
@@ -87,8 +96,11 @@ public class FrozenDimension implements ModInitializer {
 				return InteractionResult.PASS;
 			}
 
+
+			// Nosaka blakus esošā bloka pozīciju atbilstoši izvēlētajai bloka skaldnei.
 			BlockPos targetPos = hitResult.getBlockPos().relative(hitResult.getDirection());
 
+			// Meģina aktivizēt portālu.
 			if (FrozenPortalIgnition.tryActivate(serverLevel, targetPos)) {
 				return InteractionResult.SUCCESS;
 			}
@@ -98,6 +110,7 @@ public class FrozenDimension implements ModInitializer {
 
 	}
 
+	// Izveido identifikatoru, izmantojot paplašinājuma identifikatoru un norādīto ceļu.
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}

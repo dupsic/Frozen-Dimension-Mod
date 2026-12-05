@@ -21,7 +21,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+
+// Definē ledus radījuma uzvedību, īpašības, animācijas un skaņas.
 public class FrozenZombieEntity extends Monster {
+
+    // Definē radījuma dīkstāves animācijas stāvoklis un laika skaitītājs.
     public final AnimationState idleAnimationState = new AnimationState();
     public int idleAnimationTimeout = 0;
 
@@ -34,13 +38,17 @@ public class FrozenZombieEntity extends Monster {
     @Override
     protected void registerGoals() {
 
+        // Reģistrē radījuma pārvietošanās, uzbrukšanas un apkārtnes novērošanas darbības.
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0D, true));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+
+        // Nodrošina bruņurupuču olu iznīcināšanu.
         this.goalSelector.addGoal(4, new RemoveBlockGoal(Blocks.TURTLE_EGG, this, 1.0D, 3));
 
+        // Nosaka radījuma uzbrukuma mērķus un to prioritātes.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, false));
@@ -49,7 +57,7 @@ public class FrozenZombieEntity extends Monster {
         );
     }
 
-
+    // Atjauno radījuma dīkstāves animāciju ik pēc 40 spēles taktīm.
     private void setupAnimationStates() {
         if(this.idleAnimationTimeout <= 0) {
             this.idleAnimationTimeout = 40;
@@ -60,17 +68,19 @@ public class FrozenZombieEntity extends Monster {
         }
     }
 
-
+    // Atjaunina radījuma stāvokli katrā spēles taktī.
     @Override
     public void tick() {
         super.tick();
 
+        // Atjaunina animācijas stāvokli tikai klienta pusē.
         if (this.level().isClientSide()) {
             this.setupAnimationStates();
         }
     }
 
 
+    // Definē radījuma mērķa izsekošanas attālumu, pārvietošanās ātrumu, uzbrukuma spēku un bruņu vērtību.
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createLivingAttributes()
                 .add(Attributes.FOLLOW_RANGE, 35.0)
@@ -79,6 +89,7 @@ public class FrozenZombieEntity extends Monster {
                 .add(Attributes.ARMOR, 2.0);
     }
 
+    // Definē radījuma skaņas efektus, izmantojot standarta Minecraft skaņas.
     @Override
     protected SoundEvent getAmbientSound() {
         return SoundEvents.ZOMBIE_AMBIENT;
@@ -98,7 +109,7 @@ public class FrozenZombieEntity extends Monster {
         return SoundEvents.ZOMBIE_STEP;
     }
 
-
+    // Atskaņo radījuma soļu skaņu pārvietošanās laikā.
     @Override
     protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(this.getStepSound(), 0.15F, 1.0F);
