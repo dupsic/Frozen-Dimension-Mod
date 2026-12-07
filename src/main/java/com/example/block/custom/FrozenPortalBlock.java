@@ -26,30 +26,41 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
+// Realizē dimensijas portāla darbību un pārvietošanos starp dimensijām.
 public class FrozenPortalBlock extends Block implements Portal {
 
+    // Definē portāla horizontālo orientāciju.
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+
+    // Definē portāla bloka formu atkarībā no tā orientācijas.
     private static final VoxelShape X_SHAPE = Block.box(0, 0, 7, 16, 16, 9);
     private static final VoxelShape Z_SHAPE = Block.box(7, 0, 0, 9, 16, 16);
 
     public FrozenPortalBlock(Properties properties) {
         super(properties);
 
+        // Nosaka portāla noklusējuma orientāciju X ass virzienā.
         this.registerDefaultState(this.stateDefinition.any().setValue(AXIS, Direction.Axis.X)
         );
 
     }
 
+
+    // Pievieno portāla orientācijas īpašību bloka stāvoklim.
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AXIS);
     }
 
+
+    // Nosaka pārvietošanās gaidīšanas laiku portālā – 80 spēles taktis (4 sekundes).
     @Override
     public int getPortalTransitionTime(ServerLevel level, Entity entity) {
         return 80;
     }
 
+
+    // Atgriež portāla bloka formu atbilstoši tā orientācijai.
     @Override
     protected VoxelShape getShape(
             BlockState state,
@@ -64,6 +75,7 @@ public class FrozenPortalBlock extends Block implements Portal {
         }
     }
 
+    // Apstrādā būtnes atrašanos portālā.
     @Override
     protected void entityInside(
             BlockState state,
@@ -73,16 +85,22 @@ public class FrozenPortalBlock extends Block implements Portal {
             InsideBlockEffectApplier effectApplier,
             boolean isPrecise
     ) {
+
+        // Pārbauda, vai būtne var izmantot portālu.
         if (!entity.canUsePortal(false)) {
             return;
         }
 
+        // Reģistrē būtnes atrašanos portālā.
         entity.setAsInsidePortal(this, pos);
 
+
+        // Nodrošina daļiņu un skaņas efektu apstrādi servera pusē.
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
 
+        // Izveido sniegpārslu daļiņas ap būtni.
         if (serverLevel.getRandom().nextFloat() < 0.35F) {
             serverLevel.sendParticles(
                     ParticleTypes.SNOWFLAKE,
@@ -97,6 +115,7 @@ public class FrozenPortalBlock extends Block implements Portal {
             );
         }
 
+        // Atskaņo portāla skaņu.
         if (serverLevel.getRandom().nextFloat() < 0.05F) {
             serverLevel.playSound(
                     null,
@@ -109,30 +128,37 @@ public class FrozenPortalBlock extends Block implements Portal {
         }
     }
 
+    // Nosaka mērķa dimensiju un pārvietošanās galamērķi.
     @Override
     public @Nullable TeleportTransition getPortalDestination(
             ServerLevel currentLevel,
             Entity entity,
             BlockPos portalEntryPos
     ) {
+
+        // Pārbauda, vai būtne atrodas sasalušajā dimensijā.
         boolean inFrozen = currentLevel.dimension() == ModDimensions.FROZEN_LEVEL_KEY;
 
         ServerLevel targetLevel;
 
+        // Nosaka mērķa dimensiju atkarībā no pašreizējās dimensijas.
         if (inFrozen) {
             targetLevel = currentLevel.getServer().getLevel(Level.OVERWORLD);
         } else {
             targetLevel = currentLevel.getServer().getLevel(ModDimensions.FROZEN_LEVEL_KEY);
         }
 
+        // Pārbauda, vai mērķa dimensija ir pieejama.
         if (targetLevel == null) {
             return null;
         }
 
-        BlockPos targetPos = entity.blockPosition();
 
+        // Meklē esošu portālu mērķa dimensijā būtnes koordinātu tuvumā.
+        BlockPos targetPos = entity.blockPosition();
         BlockPos portalPos = findPortal(targetLevel, targetPos);
 
+        // Ja portāls nav atrasts, izveido jaunu portālu virs pasaules virsmas.
         if (portalPos == null) {
 
             BlockPos surfacePos = targetLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, targetPos);
@@ -142,8 +168,11 @@ public class FrozenPortalBlock extends Block implements Portal {
             portalPos = FrozenPortalIgnition.createPortal(targetLevel, origin);
         }
 
+        // Nosaka būtnes pārvietošanās galamērķa koordinātas.
         Vec3 destination = Vec3.atBottomCenterOf(portalPos);
 
+
+        // Izveido pārvietošanās datus, saglabājot būtnes skatiena virzienu.
         return new TeleportTransition(
                 targetLevel,
                 destination,
@@ -155,17 +184,24 @@ public class FrozenPortalBlock extends Block implements Portal {
         );
     }
 
+
+    // Meklē esošu portālu norādītās pozīcijas tuvumā.
     private static BlockPos findPortal(ServerLevel level, BlockPos center) {
 
+        // Pārbauda 33x33 bloku apgabalu horizontālā plaknē.
         for (int x = -16; x <= 16; x++) {
             for (int z = -16; z <= 16; z++) {
 
+                // Nosaka pasaules virsmas augstumu attiecīgajā pozīcijā.
                 BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(x, 0, z));
 
+
+                // Pārbauda blokus 8 blokus virs un zem virsmas.
                 for (int y = -8; y <= 8; y++) {
 
                     BlockPos check = surface.above(y);
 
+                    // Ja portāla bloks ir atrasts, atgriež tā pozīciju.
                     if (level.getBlockState(check).is(ModBlocks.FROZEN_PORTAL)) {
                         return check;
                     }
@@ -173,6 +209,7 @@ public class FrozenPortalBlock extends Block implements Portal {
             }
         }
 
+        // Ja portāls nav atrasts, atgriež null.
         return null;
     }
 

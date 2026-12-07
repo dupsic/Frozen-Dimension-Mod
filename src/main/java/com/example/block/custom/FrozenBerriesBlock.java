@@ -14,36 +14,51 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
+
+// Definē sasalušo ogu krūma īpašības un ogu ievākšanas loģiku.
 public class FrozenBerriesBlock extends SweetBerryBushBlock {
     public FrozenBerriesBlock(Properties properties) {
         super(properties);
     }
+
+    // Atgriež sasalušo ogu priekšmetu, izvēloties krūmu ar bloka izvēles funkciju.
     @Override
     protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return new ItemStack(ModItems.FROZEN_BERRIES);
     }
 
-
+    // Apstrādā sasalušo ogu ievākšanu.
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        int age = state.getValue(AGE);
-        boolean isGrown = age == 3;
 
+        // Iegūst krūma pašreizējo augšanas stadiju.
+        int age = state.getValue(AGE);
+
+        // Neļauj ievākt ogas, ja krūms atrodas 0. vai 1. augšanas stadijā.
         if (age <= 1) {
             return super.useWithoutItem(state, level, pos, player, hitResult);
         }
 
+        // Nosaka nejaušu ievācamo ogu skaitu no 1 līdz 2.
         int berries = 1 + level.getRandom().nextInt(2);
 
+        // Pilnībā izaugušam krūmam palielina ogu skaitu par vienu.
         if (age == 3) {
             berries++;
         }
-            popResource(level, pos, new ItemStack(ModItems.FROZEN_BERRIES, berries));
 
-            level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.getRandom().nextFloat() * 0.4F);
-            BlockState newState = state.setValue(AGE, 1);
-            level.setBlock(pos, newState, 2);
-            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, newState));
+        // Izmet ievāktās ogas spēles pasaulē.
+         popResource(level, pos, new ItemStack(ModItems.FROZEN_BERRIES, berries));
+
+        // Atskaņo ogu ievākšanas skaņu.
+         level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.getRandom().nextFloat() * 0.4F);
+
+        // Atjauno krūma augšanas stadiju uz 1.
+         BlockState newState = state.setValue(AGE, 1);
+         level.setBlock(pos, newState, 2);
+
+        // Izsauc bloka stāvokļa maiņas notikumu.
+         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, newState));
 
             return InteractionResult.SUCCESS;
 
