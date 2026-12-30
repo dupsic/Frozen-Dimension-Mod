@@ -86,26 +86,28 @@ public class CryonitePickaxe {
     }
 
 
+
     // Atrod savienotos viena veida rūdas blokus, izmantojot BFS
     public static Set<BlockPos> findOres(Level level, BlockPos startPos, BlockState originalState) {
+        return findConnected(startPos, pos -> level.getBlockState(pos).is(originalState.getBlock())
+        );
+    }
 
-        // Izveido pārbaudāmo bloku rindu un atrasto bloku kopu.
+    // Izolēts BFS algoritms vienību testēšanai
+    public static Set<BlockPos> findConnected(BlockPos startPos, java.util.function.Predicate<BlockPos> isMatch) {
         Queue<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> visited = new HashSet<>();
 
-
-        // Pievieno sākotnējā bloka pozīciju meklēšanas sākšanai.
         queue.add(startPos);
         visited.add(startPos);
 
-        // Turpina meklēšanu, līdz rinda ir tukša vai sasniegts bloku skaita ierobežojums.
         while (!queue.isEmpty() && visited.size() < MAX_ORES) {
-
             BlockPos current = queue.poll();
 
-            // Pārbauda 26 blakus esošās bloku pozīcijas, ieskaitot diagonāles.
             for (int x = -1; x <= 1; x++) {
+
                 for (int y = -1; y <= 1; y++) {
+
                     for (int z = -1; z <= 1; z++) {
 
                         if (x == 0 && y == 0 && z == 0) {
@@ -114,25 +116,12 @@ public class CryonitePickaxe {
 
                         BlockPos neighbor = current.offset(x, y, z);
 
-                        // Izlaiž iepriekš atrastos rūdas blokus.
-                        if (visited.contains(neighbor)) {
+
+                        if (visited.contains(neighbor) || !isMatch.test(neighbor)) {
                             continue;
                         }
 
-                        BlockState neighborState = level.getBlockState(neighbor);
-
-                        // Pārbauda, vai blakus esošais bloks ir tāda paša veida kā sākotnējais bloks.
-                        if (!neighborState.is(originalState.getBlock())) {
-                            continue;
-                        }
-
-                        // Nodrošina, ka atrasto bloku skaits nepārsniedz noteikto ierobežojumu.
-                        if (visited.size() >= MAX_ORES) {
-                            continue;
-                        }
-
-                        // Pievieno atrasto rūdas bloku kopai un meklēšanas rindai.
-                        if (visited.add(neighbor)) {
+                        if (visited.size() < MAX_ORES && visited.add(neighbor)) {
                             queue.add(neighbor);
                         }
                     }
