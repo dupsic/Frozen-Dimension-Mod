@@ -131,9 +131,13 @@ public class CryoniteAxe {
         return visited;
     }
 
-    // Pārbauda lapas pie atrasto koka stumbra bloku tuvumā.
+    // Pārbauda lapas atrasto koka stumbra bloku tuvumā.
     private static boolean hasLeaves(Level level, Set<BlockPos> logs) {
+        return hasLeavesNearby(logs, pos -> level.getBlockState(pos).is(BlockTags.LEAVES));
+    }
 
+    // Izolēta lapu pārbaudes loģika 5x5x5 apgabalā vienību testēšanai.
+    public static boolean hasLeavesNearby(Set<BlockPos> logs, java.util.function.Predicate<BlockPos> isLeaf) {
         for (BlockPos logPos : logs) {
 
             // Pārbauda 5x5x5 bloku apgabalu ap katru koka stumbra bloku.
@@ -141,19 +145,17 @@ public class CryoniteAxe {
                 for (int y = -2; y <= 2; y++) {
                     for (int z = -2; z <= 2; z++) {
 
-                        BlockPos checkPos = logPos.offset(x, y, z);
 
-                        // Atgriež pozitīvu rezultātu, ja ir atrasts lapu bloks.
-                        if (level.getBlockState(checkPos).is(BlockTags.LEAVES)) {
+                        if (isLeaf.test(logPos.offset(x, y, z))) {
                             return true;
                         }
                     }
                 }
             }
         }
-        // Atgriež negatīvu rezultātu, ja nav atrasts neviens lapu bloks.
         return false;
     }
+
 
 
     // Iegūst atrastos koka stumbra blokus.
