@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BFSTest {
 
@@ -61,4 +62,22 @@ class BFSTest {
         assertEquals(128, found.size());
     }
 
+    // Pārbauda, vai BFS algoritms ar 150 bloku ķēdi izpildās ātrāk par 2 sekundēm.
+    @Test
+    void bfsTime() {
+        Set<BlockPos> ores = new HashSet<>();
+        for (int x = 0; x < 150; x++) {
+            ores.add(new BlockPos(x, 0, 0));
+        }
+
+        long startTime = System.nanoTime();
+
+        Set<BlockPos> found = CryonitePickaxe.findConnected(new BlockPos(0, 0, 0), ores::contains);
+
+        long durationMs = (System.nanoTime() - startTime) / 1_000_000;
+        System.out.println("BFS izpildes laiks: " + durationMs + " ms");
+
+        assertEquals(128, found.size());
+        assertTrue(durationMs < 2000, "BFS bija pārāk lēns: " + durationMs + " ms");
+    }
 }
