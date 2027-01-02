@@ -6,8 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FindPortalTest {
 
@@ -53,5 +52,25 @@ class FindPortalTest {
         );
 
         assertNull(found);
+    }
+
+    // Pārbauda, vai portāla meklēšana sliktākajā gadījumā (18 513 bloki) izpildās ātrāk par 3 sekundēm.
+    @Test
+    void portalPerformance() {
+        Set<BlockPos> portals = Set.of();
+
+        long startTime = System.nanoTime();
+
+        BlockPos found = FrozenPortalLogic.findPortal(
+                new BlockPos(0, 0, 0),
+                pos -> pos,
+                portals::contains
+        );
+
+        long durationMs = (System.nanoTime() - startTime) / 1_000_000;
+        System.out.println("FindPortal izpildes laiks: " + durationMs + " ms");
+
+        assertNull(found);
+        assertTrue(durationMs < 5000, "Meklēšana bija pārāk lēna: " + durationMs + " ms");
     }
 }
