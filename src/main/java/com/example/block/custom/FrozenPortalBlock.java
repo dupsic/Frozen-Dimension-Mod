@@ -186,31 +186,44 @@ public class FrozenPortalBlock extends Block implements Portal {
 
 
     // Meklē esošu portālu norādītās pozīcijas tuvumā.
-    private static BlockPos findPortal(ServerLevel level, BlockPos center) {
+    public static BlockPos findPortal(ServerLevel level, BlockPos center) {
+        return FrozenPortalLogic.findPortal(
+                center,
+                pos -> level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos),
+                pos -> level.getBlockState(pos).is(ModBlocks.FROZEN_PORTAL)
+        );
+    }
 
-        // Pārbauda 33x33 bloku apgabalu horizontālā plaknē.
-        for (int x = -16; x <= 16; x++) {
-            for (int z = -16; z <= 16; z++) {
+    // Izolēta portāla meklēšanas loģika vienībtestēšanai bez servera.
+    public static class FrozenPortalLogic {
+        public static BlockPos findPortal(
+                BlockPos center,
+                java.util.function.Function<BlockPos, BlockPos> getSurface,
+                java.util.function.Predicate<BlockPos> isPortal
+        ) {
+            // Pārbauda 33x33 bloku apgabalu horizontālā plaknē.
+            for (int x = -16; x <= 16; x++) {
+                for (int z = -16; z <= 16; z++) {
 
-                // Nosaka pasaules virsmas augstumu attiecīgajā pozīcijā.
-                BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(x, 0, z));
+                    // Nosaka pasaules virsmas augstumu attiecīgajā pozīcijā.
+                    BlockPos surface = getSurface.apply(center.offset(x, 0, z));
 
+                    // Pārbauda blokus 8 blokus virs un zem virsmas.
+                    for (int y = -8; y <= 8; y++) {
 
-                // Pārbauda blokus 8 blokus virs un zem virsmas.
-                for (int y = -8; y <= 8; y++) {
+                        BlockPos check = surface.above(y);
 
-                    BlockPos check = surface.above(y);
-
-                    // Ja portāla bloks ir atrasts, atgriež tā pozīciju.
-                    if (level.getBlockState(check).is(ModBlocks.FROZEN_PORTAL)) {
-                        return check;
+                        // Ja portāla bloks ir atrasts, atgriež tā pozīciju.
+                        if (isPortal.test(check)) {
+                            return check;
+                        }
                     }
                 }
             }
-        }
 
-        // Ja portāls nav atrasts, atgriež null.
-        return null;
+            // Ja portāls nav atrasts, atgriež null.
+            return null;
+        }
     }
 
 }
