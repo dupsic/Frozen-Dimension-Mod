@@ -25,6 +25,8 @@ import net.minecraft.world.phys.*;
 
 import java.util.*;
 
+import static com.example.item.custom.CryoniteStaff.CryoniteStaffLogic.shouldRemoveIce;
+
 // Realizē Cryonite zizļa spējas un režīmu pārslēgšanu.
 public class CryoniteStaff extends Item {
 
@@ -67,7 +69,7 @@ public class CryoniteStaff extends Item {
             iceTasks.removeIf(task -> {
 
                 // Pārbauda, vai ir beidzies ledus bloka pastāvēšanas ilgums.
-                if (task.level().getGameTime() < task.removeAt()) {
+                if (!shouldRemoveIce(task.level().getGameTime(), task.removeAt())) {
                     return false;
                 }
 
@@ -80,6 +82,16 @@ public class CryoniteStaff extends Item {
             });
         });
     }
+
+    // Izolētu loģika vienībtestēšanai.
+    public class CryoniteStaffLogic {
+
+        // Pārbauda, vai ledus bloki ir jānoņem.
+        public static boolean shouldRemoveIce(long currentTime, long removeAt) {
+            return currentTime >= removeAt;
+        }
+    }
+
 
     // Apstrādā zizļa izmantošanu un aktivizē izvēlēto spēju.
     @Override
