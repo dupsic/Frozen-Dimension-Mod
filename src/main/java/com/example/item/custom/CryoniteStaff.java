@@ -90,6 +90,11 @@ public class CryoniteStaff extends Item {
         public static boolean shouldRemoveIce(long currentTime, long removeAt) {
             return currentTime >= removeAt;
         }
+
+        // Aprēķina nākamo zizļa režīmu.
+        public static int nextMode(int currentMode, int modeCount) {
+            return (currentMode + 1) % modeCount;
+        }
     }
 
 
@@ -122,7 +127,7 @@ public class CryoniteStaff extends Item {
         // Pārslēdz zizļa režīmu, ja spēlētājs tur nospiestu Shift taustiņu.
         if (player.isShiftKeyDown()) {
 
-            mode = (mode + 1) % 2;
+            mode = CryoniteStaffLogic.nextMode(mode, 2);
             playerModes.put(playerId, mode);
 
             // Informē spēlētāju par izvēlēto režīmu.
